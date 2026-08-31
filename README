@@ -1,4 +1,5 @@
 This is a web based interface to the ETC built into XIDL.
+To be replaced with [text](https://github.com/bpholden/obscalc)
 
 The software dependencies are listed in the doc directory.
 Installation in the doc directory talks about how this code is all
