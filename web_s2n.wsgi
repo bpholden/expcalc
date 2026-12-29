@@ -94,8 +94,27 @@ def hires():
     return output
 
 
+def check_files(params):
+    # obscalc opens whatever file names it is given, so only pass on names
+    # that one of the forms offers. The echelle forms (apf, hires) use the
+    # star lists, the others use the general lists.
+    filters = templates_filters.get_filters()[0] + templates_filters.get_star_filters()[0]
+    templates = templates_filters.get_templates()[0] + templates_filters.get_star_templates()[0]
+
+    if params.get('ffilter','') not in filters:
+        return 'Invalid filter selected: ' + params.get('ffilter','')
+    if params.get('template','') not in templates:
+        return 'Invalid template selected: ' + params.get('template','')
+    return ''
+
+
 @route('/gen_inst_s2n',method='ANY')
 def gen_inst_s2n():
+
+    errormsg = check_files(request.params)
+    if errormsg:
+        return {'errormsg': errormsg}
+
     if devel:
         for k in request.params.keys():
             print("gen_inst_s2n ",k, request.params[k])
@@ -113,6 +132,12 @@ def gen_inst_s2n():
 
 @route('/tab_s2n',method='GET')
 def tab_s2n():
+
+    errormsg = check_files(request.params)
+    if errormsg:
+        response.status = 400
+        response.content_type = 'text/plain'
+        return errormsg
 
     output = calculate(request.params)
 
@@ -172,7 +197,7 @@ def views(name):
 
 
 
-debug(True)
+debug(devel)
 #run(server='cherrypy',reloader=True)
 application = default_app()
 if devel:
