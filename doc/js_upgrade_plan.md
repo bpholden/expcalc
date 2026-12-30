@@ -9,7 +9,7 @@ keeping the same features and look, with no noticeable slowdown.
 
 | Step | Description | Status | Date | Commit |
 |---|---|---|---|---|
-| 0 | Record a baseline | Not started | | |
+| 0 | Record a baseline | Done, not committed | 2026-12-29 | |
 | 1 | Highcharts 2.3.3 to 13.1.1 | Not started; needs the license decision | | |
 | 2 | Remove Bootstrap's JavaScript | Not started | | |
 | 3 | DataTables 1.13.11 to 3.1.8 | Not started | | |
@@ -55,19 +55,30 @@ file lists in the `Makefile` in the same commit.
 
 There are no front-end tests, so later steps are compared with this record.
 
-- [ ] For APF, HIRES, LRIS, Kast and DEIMOS, note the inputs used and save:
-  both plots, the counts table, the Help box and the CSV file
-- [ ] APF: the exposure meter and I2 counts tables
-- [ ] One error case, such as a non-numeric magnitude
-- [ ] Any errors already in the browser console
+- [x] For APF, HIRES, LRIS, Kast (d46 and d55) and DEIMOS: inputs used, both
+  plots, the counts table, the Help box and the CSV file
+- [x] APF: the exposure meter and I2 counts tables
+- [x] One error case: a non-numeric magnitude
+- [x] Any errors already in the browser console
 
-Baseline location:
+Baseline location: `tests/baseline`, written by `tests/capture_pages.py`.
+
+To compare after a step, start the app with `python3 web_s2n.wsgi -d -l`, then:
+
+    ~/playwright_env/bin/python tests/capture_pages.py /tmp/after
+    diff -r tests/baseline /tmp/after
+
+The `summary.json` and `table.csv` files repeat exactly between runs, so look
+into any difference in them. Screenshots can differ by invisible amounts, so
+compare those by eye.
 
 ### Step 1: Highcharts 2.3.3 to 13.1.1
 
 - [ ] Replace `defaultSeriesType` with `type`
 - [ ] Replace `zoomType` with `zooming: { type: ... }`
-- [ ] Turn off point markers and the accessibility module warning explicitly
+- [ ] Turn off the accessibility module warning explicitly
+- [ ] Point markers: the baseline draws one on every point. Decide whether to
+  keep them or show plain lines, then set it explicitly
 - [ ] Match fonts and colors to the baseline
 - [ ] Check drag-zoom, tooltips and the legend on both plots
 - [ ] Check the shaded dichroic band on Kast (d46 and d55) and LRIS (D560)
@@ -131,4 +142,15 @@ anything that differed from the plan.
 
 ### 2026-12-29
 
-- Plan written. No code changed yet.
+- Step 0 done. Captured seven cases twice; the text and CSV output matched
+  exactly. No application code changed.
+- Existing behavior found, to allow for when comparing:
+  - Escape does not close the Help box; the x and a click outside do. Step 2
+    should fix this.
+  - After a bad magnitude, the page shows the alert, then draws an empty plot
+    and logs two console errors (`<text> attribute y: Expected length, "NaN"`).
+    The other six cases log none.
+  - The y-axis title on the APF counts plot is partly cut off.
+  - The plots draw a marker on every point. The plan had said to turn markers
+    off, which would change the look, so step 1 now lists it as a choice.
+- Plan written.

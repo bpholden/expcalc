@@ -1,0 +1,44 @@
+{
+ "page": "apf",
+ "dialogs": [
+  "Inappropriate value for the input parameter Mag"
+ ],
+ "console_errors": [
+  "Error: <text> attribute y: Expected length, \"NaN\".",
+  "Error: <text> attribute y: Expected length, \"NaN\"."
+ ],
+ "inputs": {
+  "slitwidth": "W",
+  "binning": "1x1",
+  "exptime": "1200.0",
+  "mag": "abc",
+  "ffilter": "Buser_V.dat",
+  "mtype": "2",
+  "inst": "apf",
+  "seeing": "1.6",
+  "template": "G5V_pickles_27.fits",
+  "airmass": "1.4",
+  "redshift": "0.0"
+ },
+ "visible_on_load": [
+  "i2ctsdiv",
+  "s2n",
+  "cts",
+  "ctstabdiv"
+ ],
+ "help_closes_with": {
+  "x": true,
+  "escape": false,
+  "outside": true
+ },
+ "help_opens": true,
+ "header_tooltips": {
+  "binning": "Spatial pixels by spectral pixels"
+ },
+ "points": 0,
+ "visible_after_compute": [
+  "ctsbtn",
+  "ctstabbtn",
+  "s2n"
+ ]
+}
