@@ -3,7 +3,6 @@
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="content-type" py:replace="''"/>
     <title>{{title}}</title>
-    <script type="text/javascript" src="javascript/jquery-3.7.1.min.js"></script>
     <script type="text/javascript" src="javascript/dataTables.min.js"></script>
     <script type="text/javascript" src="javascript/uPlot.iife.min.js"></script>
     <script type="text/javascript" src="javascript/doublespec_plot.js"></script>

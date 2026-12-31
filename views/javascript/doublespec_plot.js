@@ -1,11 +1,7 @@
 function decide(exp) {
-    $("#expmeterdiv").hide();
+    hidify(["#expmeterdiv","#i2ctsdiv"]);
     if (exp != null) {
-	$("#expmeterdiv").show();
-    }
-    $("#i2ctsdiv").hide();
-    if (exp != null) {
-	$("#i2ctsdiv").show();
+	showify(["#expmeterdiv","#i2ctsdiv"]);
     }
 }
 
@@ -151,17 +147,16 @@ function find_max(array) {
     return (maxval);
 }
 
+// both of these skip any id that is not on the page
 function showify(inarr) {
-    $.map(inarr,function(n) {
-	$(n).show();
+    document.querySelectorAll(inarr.join(",")).forEach(function (el) {
+	el.style.display = "";
     });
-
 }
 function hidify(inarr) {
-    $.map(inarr,function(n) {
-	$(n).hide();
+    document.querySelectorAll(inarr.join(",")).forEach(function (el) {
+	el.style.display = "none";
     });
-
 }
 
 
@@ -177,7 +172,8 @@ function showRequest(queryString) {
     //      alert("started here!");
     console.log('About to submit: \n\n' + queryString); 
     hidify(["#cts","#s2n","#s2nbtn","#ctsbtn","#ctstabbtn","#ctstabdiv","#ctsoverview","#expmeterdiv","#i2ctsdiv"]);
-    $("#bysy_indicator").show();
+    // busy.css hides this by default, so showify() is not enough
+    document.getElementById("bysy_indicator").style.display = "block";
     
     return true; 
 };
@@ -189,7 +185,7 @@ function showResponse(resp)  {
 	
     var bigdw = 2000;
     var smalldw = 1000;
-    $("#bysy_indicator").hide();
+    hidify(["#bysy_indicator"]);
     if (resp.errormsg) {
         alert(resp.errormsg)
     } else {
@@ -234,9 +230,9 @@ function showResponse(resp)  {
 	});
 
 	// finally, we write up the table containing the counts
-	// first we build a table with a $.html() call
+	// first we build a table by setting innerHTML
 	
-    	$("#ctstabdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" style="width: auto" id="ctstab"></table>');
+    	document.getElementById("ctstabdiv").innerHTML = '<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" style="width: auto" id="ctstab"></table>';
 	// now we pass that table to DataTable along with the column definitions and a javascript array 
 	// this array is all of the counts (as opposed to the plotted arrays in the cts chart,
 	// which breaks the counts up by source, e.g., obj, sky, or detector noise)
@@ -259,9 +255,9 @@ function showResponse(resp)  {
 	    "columnDefs" : [{ "targets": "_all", "orderSequence": ["asc", "desc"] }],
 	});
 	    
-        $("#ctstabdiv").hide(); // Once more, but with feeling
-	$("#expmeterdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="expmeter"></table>');
-	$("#i2ctsdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="i2cts"></table>');
+        hidify(["#ctstabdiv"]); // Once more, but with feeling
+	document.getElementById("expmeterdiv").innerHTML = '<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="expmeter"></table>';
+	document.getElementById("i2ctsdiv").innerHTML = '<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="i2cts"></table>';
 	decide(resp.exp);
 	new DataTable("#expmeter", {
 	    "columns" : [
@@ -293,9 +289,9 @@ function showResponse(resp)  {
     };
 };
 
-$(document).ready(function(){
+document.addEventListener("DOMContentLoaded", function () {
 
-    $("#bysy_indicator").hide();
+    hidify(["#bysy_indicator"]);
 
     var form = document.getElementById("gen_s2n");
 
@@ -316,40 +312,40 @@ $(document).ready(function(){
             })
             .then(showResponse)
             .catch(function (err) {
-                $("#bysy_indicator").hide();
+                hidify(["#bysy_indicator"]);
                 alert("Calculation failed: " + err.message);
             });
     });
 
     hidify(["#ctsbtn","#ctstabbtn","#s2nbtn","#cvsbtn","#expmeterdiv"]);
 
-    $("#ctsbtn").click(function () {
+    document.getElementById("ctsbtn").addEventListener("click", function () {
 	hidify(["#ctstabdiv","#ctsbtn","#s2n","#s2noverview","#cvsbtn"]);
 	showify(["#cts","#ctsoverview","#s2nbtn","#ctstabbtn"]);
     });
     
-    $("#s2nbtn").click(function () {
+    document.getElementById("s2nbtn").addEventListener("click", function () {
 	hidify(["#cts","#s2nbtn","#ctsoverview","#ctstabdiv","#cvsbtn"]);
 	showify(["#ctstabbtn","#ctsbtn","#s2n","#s2noverview"]);
     });
 
-    $("#ctstabbtn").click(function () {
+    document.getElementById("ctstabbtn").addEventListener("click", function () {
 	hidify(["#cts","#s2n","#ctsoverview","#ctstabbtn","#s2noverview"]);
 	showify(["#ctstabdiv","#ctsbtn","#s2nbtn","#cvsbtn"]);
     });
 
-    $("#tabdownloadbtn").click( function () {
+    document.getElementById("tabdownloadbtn").addEventListener("click", function () {
 	var queryString = serialize(form).toString();
-	$("#divtabdownload").html('<iframe id="tabdownload" src="" style="display:none; visibility:hidden;"></iframe>')	;
+	document.getElementById("divtabdownload").innerHTML = '<iframe id="tabdownload" src="" style="display:none; visibility:hidden;"></iframe>';
 	var turl = "tab_s2n";
 	turl += "?" + queryString;
 	console.log(turl);
-	$("#tabdownload").attr("src",turl);
+	document.getElementById("tabdownload").src = turl;
     });
 
-    $("#gen_s2n").change( function () {
+    document.getElementById("gen_s2n").addEventListener("change", function () {
 	hidify(["#ctsbtn","#ctstabbtn","#s2nbtn","#cvsbtn"]);	
-	hidify(["#ctstabdiv","#cts","#s2n","#expmeterdiv"]);
+	hidify(["#ctstabdiv","#cts","#s2n","#expmeterdiv","#i2ctsdiv"]);
     });
     
     var help = document.getElementById("dialog");

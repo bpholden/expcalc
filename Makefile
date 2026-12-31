@@ -21,7 +21,6 @@ CSS = views/css/bootstrap-responsive.min.css \
 	views/css/uPlot.min.css
 
 JS = views/javascript/doublespec_plot.js \
-	views/javascript/jquery-3.7.1.min.js \
 	views/javascript/dataTables.min.js \
 	views/javascript/uPlot.iife.min.js \
 	views/javascript/uPlot.LICENSE

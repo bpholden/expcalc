@@ -14,5 +14,13 @@ Python requirements
 
 Javascript requirements
 
-The external libraries are included (see web_s2n/views/javascript).
-Currently, there is some unused source in that tree.  
+The external libraries are included (see views/javascript and views/css).
+
+- uPlot (1.6.32)
+  Draws the plots.  See https://github.com/leeoniya/uPlot
+
+- DataTables (3.1.8)
+  Draws the tables.  See https://datatables.net
+
+- Bootstrap (2.1.1)
+  Only the CSS is used.  See https://getbootstrap.com/2.3.2/

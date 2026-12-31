@@ -12,9 +12,9 @@ keeping the same features and look, with no noticeable slowdown.
 | 0 | Record a baseline | Done | 2026-12-29 | 67fa9e1 |
 | 1 | Replace Highcharts with uPlot 1.6.32 | Done | 2026-12-30 | ff8f16c |
 | 2 | Remove Bootstrap's JavaScript | Done | 2026-12-30 | 0410c5e |
-| 3 | DataTables 1.13.11 to 3.1.8 | Done, not committed | 2026-12-30 | |
-| 4 | Remove jQuery | Not started | | |
-| 5 | Clean up and deploy | Not started | | |
+| 3 | DataTables 1.13.11 to 3.1.8 | Done | 2026-12-30 | b3f2b5e |
+| 4 | Remove jQuery | Done, not committed | 2026-12-31 | |
+| 5 | Clean up and deploy | In progress | | |
 
 ## Plotting library decision
 
@@ -105,25 +105,25 @@ Version 3 does not need jQuery.
 
 After steps 1 to 3, only `doublespec_plot.js` uses it.
 
-- [ ] Replace the show/hide, click, change and page-ready code with plain
+- [x] Replace the show/hide, click, change and page-ready code with plain
   JavaScript
-- [ ] Ignore missing elements, as jQuery does. The code names IDs that no
+- [x] Ignore missing elements, as jQuery does. The code names IDs that no
   template has (`#cvsbtn`, `#ctsoverview`, `#s2noverview`), and only LRIS and
   Kast have `#disp`, `#obj`, `#exp` and `#ccd`
-- [ ] Show `#bysy_indicator` with an explicit `display: block`, because
+- [x] Show `#bysy_indicator` with an explicit `display: block`, because
   `busy.css` hides it
-- [ ] Delete `jquery-3.7.1.min.js`
-- [ ] Repeat the full baseline, with no new console errors
+- [x] Delete `jquery-3.7.1.min.js`
+- [x] Repeat the full baseline, with no new console errors
 
 ### Step 5: Clean up and deploy
 
-- [ ] Update the JavaScript section of `doc/dependencies`
+- [x] Update the JavaScript section of `doc/dependencies`
 - [ ] Run `make install`
 - [ ] Delete old files from `views/javascript` on the server, because
   `make install` does not remove them. Look for `jquery-1.12.4.min.js`,
   `jquery-1.8.2.min.js`, `jquery.form.js`, `highcharts.js`,
-  `bootstrap.min.js`, `jquery.dataTables.min.js` and the files
-  removed above
+  `bootstrap.min.js`, `jquery.dataTables.min.js` and
+  `jquery-3.7.1.min.js`
 - [ ] Check all five pages on the live server
 
 ## Expected effect on speed
@@ -137,6 +137,20 @@ After steps 1 to 3, only `doublespec_plot.js` uses it.
 
 Add new entries at the top: the date, what was done, what was checked, and
 anything that differed from the plan.
+
+### 2026-12-31
+
+- Step 4 done. `doublespec_plot.js` uses plain JavaScript and
+  `jquery-3.7.1.min.js` is deleted. No old library is left except Bootstrap's
+  CSS.
+- Checked all seven cases against the previous commit: the text and CSV output
+  is identical, with no console errors. Also the same on APF and Kast: the
+  "Computing ..." message, switching between views, and the alerts when the
+  server returns an error or can't be reached.
+- Compressed JavaScript is now about 69 KB, down from about 115 KB.
+- Fixed an existing problem: on APF, editing a field hid the exposure meter
+  table but left the old I2 counts table showing. Both are now hidden.
+- Step 5 started: `doc/dependencies` now lists the libraries in use.
 
 ### 2026-12-30
 
