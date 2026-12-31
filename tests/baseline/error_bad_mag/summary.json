@@ -3,10 +3,7 @@
  "dialogs": [
   "Inappropriate value for the input parameter Mag"
  ],
- "console_errors": [
-  "Error: <text> attribute y: Expected length, \"NaN\".",
-  "Error: <text> attribute y: Expected length, \"NaN\"."
- ],
+ "console_errors": [],
  "inputs": {
   "slitwidth": "W",
   "binning": "1x1",

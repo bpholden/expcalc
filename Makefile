@@ -17,13 +17,15 @@ VIEWS = views/layout.tpl \
 
 CSS = views/css/bootstrap-responsive.min.css \
 	views/css/bootstrap.min.css \
-	views/css/busy.css 
+	views/css/busy.css \
+	views/css/uPlot.min.css
 
 JS = views/javascript/bootstrap.min.js \
 	views/javascript/doublespec_plot.js \
-	views/javascript/highcharts.js \
 	views/javascript/jquery-3.7.1.min.js \
-	views/javascript/jquery.dataTables.min.js
+	views/javascript/jquery.dataTables.min.js \
+	views/javascript/uPlot.iife.min.js \
+	views/javascript/uPlot.LICENSE
 
 install: install_src install_views install_css install_javascript
 

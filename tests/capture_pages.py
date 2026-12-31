@@ -6,6 +6,7 @@ Start the app, then run this with a Python that has playwright:
     python3 web_s2n.wsgi -d -l
     ~/playwright_env/bin/python tests/capture_pages.py tests/baseline
 
+Add case names to capture only those, e.g. to run several at the same time.
 Each case writes screenshots, the CSV file and a summary.json. Capture into a
 second directory and compare the two with diff -r.
 """
@@ -33,11 +34,20 @@ IDS = ["bysy_indicator", "s2nbtn", "ctsbtn", "ctstabbtn", "expmeterdiv",
 
 TABLE_JS = """id => [...document.querySelectorAll('#' + id + ' tr')].map(
     r => [...r.cells].map(c => c.textContent.trim()))"""
-SVG_TEXT_JS = """id => [...document.querySelectorAll('#' + id + ' svg text')].map(
-    t => t.textContent)"""
-BAND_JS = """id => [...document.querySelectorAll('#' + id + ' svg path')].map(
-    p => (p.getAttribute('fill') || '').toUpperCase()).filter(
-    f => ['#CCCCFF', '#FFCCCC'].includes(f))"""
+PLOT_TEXT_JS = """id => [...document.querySelectorAll(
+    `#${id} .u-title, #${id} .u-legend .u-label`)].map(e => e.textContent)"""
+# axis limits shown, from the plots list in doublespec_plot.js
+LIMITS_JS = """id => { const s = plots.find(u => u.root.closest('#' + id)).scales;
+    return [s.x.min, s.x.max, s.y.min, s.y.max]; }"""
+# colors of the dichroic band that are present on the canvas
+BAND_JS = """id => { const c = document.querySelector('#' + id + ' canvas');
+    const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const n = {'204,204,255': 0, '255,204,204': 0};
+    for (let i = 0; i < px.length; i += 4) {
+        const k = px[i] + ',' + px[i+1] + ',' + px[i+2];
+        if (k in n) n[k]++; }
+    return [['#CCCCFF', n['204,204,255']], ['#FFCCCC', n['255,204,204']]].filter(
+        b => b[1] > 1000).map(b => b[0]); }"""
 
 
 def capture(page, name, path, changes, outdir):
@@ -60,34 +70,38 @@ def capture(page, name, path, changes, outdir):
 
     def chart(ident):
         """Labels, shaded band, hover tooltip and drag-zoom of one plot."""
-        result = {"text": page.evaluate(SVG_TEXT_JS, ident),
+        result = {"text": page.evaluate(PLOT_TEXT_JS, ident),
+                  "limits": page.evaluate(LIMITS_JS, ident),
                   "band": page.evaluate(BAND_JS, ident)}
         plot = page.locator("#" + ident)
-        plot.scroll_into_view_if_needed()
-        box = plot.bounding_box()
+        over = plot.locator(".u-over")
+        over.scroll_into_view_if_needed()
+        box = over.bounding_box()
         x, y = box["x"], box["y"] + box["height"] / 2
-        # Highcharts 2 only shows a tooltip close to a line, so sweep down
-        # the plot until one appears.
-        result["hover_text"] = []
-        for offset in range(-140, 141, 10):
-            page.mouse.move(x + 390, y + offset)
-            page.mouse.move(x + 400, y + offset)
-            page.wait_for_timeout(100)
-            result["hover_text"] = [t for t in page.evaluate(SVG_TEXT_JS, ident)
-                                    if " Ang, " in t]
-            if result["hover_text"]:
-                break
-        page.mouse.move(x + 300, y - 60)
-        page.mouse.down()
-        page.mouse.move(x + 600, y + 60, steps=10)
-        page.mouse.up()
-        reset = plot.locator("svg text", has_text="Reset zoom")
-        page.wait_for_timeout(1200)
-        result["zoom_works"] = reset.count() > 0
-        if result["zoom_works"]:
+        tip = plot.locator(".plot_tooltip")
+        page.mouse.move(x + 350, y, steps=5)
+        page.wait_for_timeout(300)
+        result["hover_text"] = tip.inner_text() if tip.is_visible() else None
+        page.screenshot(path=out / (ident + "_hover.png"), full_page=True)
+
+        reset = plot.get_by_text("Reset zoom")
+        for how in ("button", "double_click"):
+            page.mouse.move(x + 300, y - 60)
+            page.mouse.down()
+            page.mouse.move(x + 600, y + 60, steps=10)
+            page.mouse.up()
+            page.wait_for_timeout(300)
+            result["zoomed_limits"] = page.evaluate(LIMITS_JS, ident)
             page.screenshot(path=out / (ident + "_zoomed.png"), full_page=True)
-            reset.first.click()
-            page.wait_for_timeout(1200)
+            shown = reset.is_visible()
+            if how == "button":
+                reset.click()
+            else:
+                page.mouse.dblclick(x + 450, y)
+            page.wait_for_timeout(300)
+            result["reset_with_" + how] = (
+                shown and not reset.is_visible()
+                and page.evaluate(LIMITS_JS, ident) == result["limits"])
         return result
 
     page.goto(URL + path)
@@ -179,9 +193,11 @@ def capture(page, name, path, changes, outdir):
 
 if __name__ == "__main__":
     outdir = pathlib.Path(sys.argv[1])
+    names = sys.argv[2:] or list(CASES)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for name, (path, changes) in CASES.items():
+        for name in names:
+            path, changes = CASES[name]
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             capture(page, name, path, changes, outdir)
             page.close()

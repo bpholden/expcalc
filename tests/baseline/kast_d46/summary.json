@@ -42,35 +42,27 @@
  ],
  "s2n_chart": {
   "text": [
-   "Wavelength (Angstrom)",
-   "S/N per Pixel",
    "Signal to Noise per Pixel",
-   "s2n",
-   "3,500",
-   "4,000",
-   "4,500",
-   "5,000",
-   "5,500",
-   "6,000",
-   "6,500",
-   "7,000",
-   "7,500",
-   "8,000",
-   "0",
-   "5",
-   "10",
-   "15",
-   "-5",
-   "20",
-   ""
+   "s2n"
+  ],
+  "limits": [
+   3150,
+   8000,
+   0,
+   17
   ],
   "band": [
    "#CCCCFF"
   ],
-  "hover_text": [
-   "5040 Ang, 0.9 S/N"
+  "hover_text": "5090 Ang, 0.9 S/N",
+  "zoomed_limits": [
+   4812.857142857143,
+   6475.714285714286,
+   0,
+   14
   ],
-  "zoom_works": true
+  "reset_with_button": true,
+  "reset_with_double_click": true
  },
  "expmeterdiv": [
   [
@@ -95,38 +87,29 @@
  ],
  "counts_chart": {
   "text": [
-   "Wavelength (Angstrom)",
-   "Electrons per Pixel",
    "Electrons per Pixel",
    "Sky",
    "Read Noise",
-   "Obj",
-   "3,500",
-   "4,000",
-   "4,500",
-   "5,000",
-   "5,500",
-   "6,000",
-   "6,500",
-   "7,000",
-   "7,500",
-   "8,000",
-   "-2.5k",
-   "0k",
-   "2.5k",
-   "5k",
-   "7.5k",
-   "10k",
-   "12.5k",
-   ""
+   "Obj"
+  ],
+  "limits": [
+   3150,
+   8000,
+   0,
+   13000
   ],
   "band": [
    "#CCCCFF"
   ],
-  "hover_text": [
-   "5040 Ang, 13.0 Cts"
+  "hover_text": "Sky: 5090 Ang, 34.9 Cts",
+  "zoomed_limits": [
+   4812.857142857143,
+   6475.714285714286,
+   3947.1947194719473,
+   9095.709570957097
   ],
-  "zoom_works": true
+  "reset_with_button": true,
+  "reset_with_double_click": true
  },
  "visible_table": [
   "s2nbtn",

@@ -9,32 +9,115 @@ function decide(exp) {
     }
 }
 
-function plotoptions(chart,resp) {
-    var markings = [];
-    if(resp.dich == "d46") {
-	chart.xAxis[0].addPlotBand({
-	    from: 4500,
-	    to: 4700,
-	    color: '#CCCCFF',
-	    id: 'dichroic'
-        });
-    } else if (resp.dich == "d55") {
-	chart.xAxis[0].addPlotBand({
-	    from: 5400,
-	    to: 5500,
-	    color: '#FFCCCC',
-	    id: 'dichroic'
-        });
-	
-    }else if (resp.dich == "D560") {
-	chart.xAxis[0].addPlotBand({
-	    from: 5550,
-	    to: 5650,
-	    color:  '#CCCCFF',
-	    id: 'dichroic'
-        });
-	
+// the plots now on the page, so they can be removed before drawing new ones
+var plots = [];
+
+// wavelength range and color of the shaded band over each dichroic crossover
+var dichroics = {
+    d46:  { from: 4500, to: 4700, color: '#CCCCFF' },
+    d55:  { from: 5400, to: 5500, color: '#FFCCCC' },
+    D560: { from: 5550, to: 5650, color: '#CCCCFF' }
+};
+
+function drawDichroic(u, dich) {
+    var band = dichroics[dich];
+    if (!band || !u.data[0].length) {
+	return;
     }
+    // clip to the plotting area, as the band may be partly or fully zoomed out
+    var left = Math.max(u.valToPos(band.from, "x", true), u.bbox.left);
+    var right = Math.min(u.valToPos(band.to, "x", true), u.bbox.left + u.bbox.width);
+    if (right > left) {
+	u.ctx.fillStyle = band.color;
+	u.ctx.fillRect(left, u.bbox.top, right - left, u.bbox.height);
+    }
+}
+
+// shows the value of the curve nearest the mouse
+function moveTooltip(u, tip, unit) {
+    var idx = u.cursor.idx;
+    var nearest = null;
+    var distance = Infinity;
+    if (idx != null && u.cursor.left >= 0) {
+	for (var i = 1; i < u.series.length; i++) {
+	    var d = Math.abs(u.valToPos(u.data[i][idx], "y") - u.cursor.top);
+	    if (u.series[i].show && d < distance) {
+		nearest = i;
+		distance = d;
+	    }
+	}
+    }
+    if (nearest == null) {
+	tip.style.display = "none";
+	return;
+    }
+    // say which curve it is when there is more than one
+    var name = u.series.length > 2 ? u.series[nearest].label + ': ' : '';
+    tip.textContent = name + u.data[0][idx] + ' Ang, ' + u.data[nearest][idx].toFixed(1) + ' ' + unit;
+    tip.style.display = "block";
+    // stay inside the plot by switching to the left of the mouse in the right half
+    var left = u.cursor.left + 12;
+    if (u.cursor.left > u.over.clientWidth / 2) {
+	left = u.cursor.left - tip.offsetWidth - 12;
+    }
+    tip.style.left = left + "px";
+    tip.style.top = Math.max(u.cursor.top - tip.offsetHeight - 8, 0) + "px";
+}
+
+// draws curves against wavelength in the element with the given id.
+// opts: title, ylabel, unit (for the tooltip), zoomY (drag zooms both axes, not just
+// wavelength), dich, and curves, a list of { name, color, data }
+function drawPlot(id, wave, opts) {
+    var tip = document.createElement("div");
+    tip.className = "plot_tooltip";
+    var reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "btn btn-mini plot_reset";
+    reset.textContent = "Reset zoom";
+
+    var axis = { stroke: '#666', grid: { stroke: '#C0C0C0', width: 1 }, ticks: { stroke: '#C0C0C0', width: 1 } };
+    var series = [{}];
+    var data = [wave];
+    opts.curves.forEach(function (c) {
+	series.push({ label: c.name, stroke: c.color, width: 2, points: { show: false } });
+	data.push(c.data);
+    });
+
+    var u = new uPlot({
+	title: opts.title,
+	width: 1000,
+	height: 400,
+	scales: { x: { time: false } },
+	axes: [
+	    Object.assign({ label: 'Wavelength (Angstrom)' }, axis),
+	    Object.assign({ label: opts.ylabel, size: 70 }, axis)
+	],
+	legend: { live: false },
+	cursor: { y: false, drag: { x: true, y: opts.zoomY, uni: 50 } },
+	series: series,
+	hooks: {
+	    drawClear: [function (u) { drawDichroic(u, opts.dich); }],
+	    setCursor: [function (u) { moveTooltip(u, tip, opts.unit); }],
+	    // fires with an empty selection once a drag has been applied
+	    setSelect: [function (u) {
+		if (u.select.width > 0 || u.select.height > 0) {
+		    reset.style.display = "block";
+		}
+	    }]
+	}
+    }, data, document.getElementById(id));
+
+    u.over.appendChild(tip);
+    u.root.querySelector(".u-wrap").appendChild(reset);
+    reset.addEventListener("click", function () {
+	u.setData(u.data);
+	reset.style.display = "none";
+    });
+    // uPlot itself resets the zoom on a double click
+    u.over.addEventListener("dblclick", function () {
+	reset.style.display = "none";
+    });
+    plots.push(u);
 }
 
 function find_max(array) {
@@ -107,137 +190,39 @@ function showResponse(resp)  {
 	    }
 	}
 	console.log(resp);
-	Highcharts.setOptions({
-            colors: ['#6AF9C4', '#FFF263', '#058DC7', '#50B432', '#ED561B', '#DDDF00', '#24CBE5', '#64E572', '#FF9655' ]
-	});
-	var max_obj = null;
+	plots.forEach(function (u) { u.destroy(); });
+	plots = [];
 	// the s2n chart is built first
-        var ps2n = new Highcharts.Chart({
-	    chart : { renderTo: "s2n",
-                      defaultSeriesType: 'line',
-                      zoomType: 'x',
-                      marginRight: 40,
-                      marginLeft:  40},
-	    credits: {
-		enabled: false
-	    },
-	    title: {
-                text: 'Signal to Noise per Pixel',
-                x: -20 //center
-            },
-	    xAxis: {
-                title: {
-                    enabled: true,
-                    text: 'Wavelength (Angstrom)'
-                },
-                startOnTick: false,
-                endOnTick: false,
-                gridLineWidth: 1,
-                showLastLabel: true
-		
-            },
-	    yAxis: {
-                title: {
-                    text: 'S/N per Pixel'
-                },
-                plotLines: [{
-                        value: 0,
-                    width: 1,
-                    color: '#808080'
-                }]
-                },
-	    tooltip: {
-	        formatter: function() {
-		    return ''+this.x +' Ang, '+ this.y.toFixed(1) +' S/N';
-		}
-	    },
-	    legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'top',
-                x: -30,
-                y: 100,
-                borderWidth: 1
-            },
-	    series : [{ name : 's2n',
-                        data : resp.s2n,
-                        color: 'rgba(223, 83, 83, .5)',
-		      }]
-        });
+	drawPlot("s2n", resp.wave, {
+	    title: 'Signal to Noise per Pixel',
+	    ylabel: 'S/N per Pixel',
+	    unit: 'S/N',
+	    zoomY: false,
+	    dich: resp.dich,
+	    curves: [
+		{ name: 's2n', color: 'rgba(223, 83, 83, .9)', data: resp.js2n }
+	    ]
+	});
 	// now we build the cts chart
-        var pcts = new Highcharts.Chart({
-	    chart : { renderTo: "cts",
-                      defaultSeriesType: 'line',
-                      zoomType: 'xy',
-                      marginRight: 40,
-                      marginLeft:  40},
-	    credits: {
-		enabled: false
-	    },
-	    title: {
-                text: 'Electrons per Pixel',
-                x: -20 //center
-            },
-	    xAxis: {
-                title: {
-                    enabled: true,
-                    text: 'Wavelength (Angstrom)'
-                },
-                startOnTick: false,
-                endOnTick: false,
-                showLastLabel:true,
-                gridLineWidth: 1,
-            },
-	    yAxis: {
-                title: {
-                    text: 'Electrons per Pixel'
-                },
-                plotLines: [{
-                    value: 0,
-                    width: 1,
-                    color: '#808080'
-                }],
-		max : max_obj
-            },
-	    tooltip: {
-	        formatter: function() {
-		    return ''+this.x +' Ang, '+ this.y.toFixed(1) +' Cts';
-		}
-	    },
-	    
-	    legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'top',
-                x: -30,
-                y: 100,
-                borderWidth: 1
-            },
-	    series : [
-		{ name : 'Sky',
-                  color: 'rgba(119, 152, 255, .9)',
-                  data : resp.sky
-		},
-		{ name : 'Read Noise',
-                  color: 'rgba(152, 152, 152, .9)',
-                  data : resp.noise
-		},
-		{ name : 'Obj',
-                  color: 'rgba(223, 83, 83, .5)',
-                  data : resp.obj
-		}]
-        });
+	drawPlot("cts", resp.wave, {
+	    title: 'Electrons per Pixel',
+	    ylabel: 'Electrons per Pixel',
+	    unit: 'Cts',
+	    zoomY: true,
+	    dich: resp.dich,
+	    curves: [
+		{ name: 'Sky', color: 'rgba(119, 152, 255, .9)', data: resp.jsky },
+		{ name: 'Read Noise', color: 'rgba(152, 152, 152, .9)', data: resp.jnoise },
+		{ name: 'Obj', color: 'rgba(223, 83, 83, .9)', data: resp.jobj }
+	    ]
+	});
 
-	plotoptions(ps2n,resp);
-	plotoptions(pcts,resp);
-	    
-	    
 	// finally, we write up the table containing the counts
 	// first we build a table with a $.html() call
 	
     	$("#ctstabdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="ctstab"></table>');
 	// now we pass that table to dataTable along with the column definitions and a javascript array 
-	// this array is all of the counts (as opposed to the plotted array in the pcts object,
+	// this array is all of the counts (as opposed to the plotted arrays in the cts chart,
 	// which breaks the counts up by source, e.g., obj, sky, or detector noise)
 	//
 	// this single array gets dumped into the table.

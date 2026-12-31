@@ -9,22 +9,20 @@ keeping the same features and look, with no noticeable slowdown.
 
 | Step | Description | Status | Date | Commit |
 |---|---|---|---|---|
-| 0 | Record a baseline | Done, not committed | 2026-12-29 | |
-| 1 | Highcharts 2.3.3 to 13.1.1 | Not started; needs the license decision | | |
+| 0 | Record a baseline | Done | 2026-12-29 | 67fa9e1 |
+| 1 | Replace Highcharts with uPlot 1.6.32 | Done, not committed | 2026-12-30 | |
 | 2 | Remove Bootstrap's JavaScript | Not started | | |
 | 3 | DataTables 1.13.11 to 3.1.8 | Not started | | |
 | 4 | Remove jQuery | Not started | | |
 | 5 | Clean up and deploy | Not started | | |
 
-## Open decision
+## Plotting library decision
 
-- [ ] **Does the Highcharts license cover this site?** Version 13 is free only
-  for non-commercial use, under the terms at
-  <https://www.highcharts.com/license-eula>. If it does, use Highcharts, which
-  needs the fewest changes. If not, uPlot (MIT license) is the fallback, but
-  its tooltips, legend and shaded bands would need custom code.
-
-  Decision:
+**Decided 2026-12-30: use uPlot** (MIT license) instead of upgrading
+Highcharts. The free Highcharts license
+(<https://www.highcharts.com/license-eula>) limits university use to formal
+instructional programs and forbids redistribution, so it did not appear to
+cover this site. D3 was also considered, but needs much more custom code.
 
 ## Starting point
 
@@ -72,16 +70,13 @@ The `summary.json` and `table.csv` files repeat exactly between runs, so look
 into any difference in them. Screenshots can differ by invisible amounts, so
 compare those by eye.
 
-### Step 1: Highcharts 2.3.3 to 13.1.1
+### Step 1: Replace Highcharts with uPlot 1.6.32
 
-- [ ] Replace `defaultSeriesType` with `type`
-- [ ] Replace `zoomType` with `zooming: { type: ... }`
-- [ ] Turn off the accessibility module warning explicitly
-- [ ] Point markers: the baseline draws one on every point. Decide whether to
-  keep them or show plain lines, then set it explicitly
-- [ ] Match fonts and colors to the baseline
-- [ ] Check drag-zoom, tooltips and the legend on both plots
-- [ ] Check the shaded dichroic band on Kast (d46 and d55) and LRIS (D560)
+- [x] Add uPlot's script, CSS and license file; delete `highcharts.js`
+- [x] Draw both plots with uPlot, as plain lines without point markers
+- [x] Add a floating tooltip, the dichroic band and a "Reset zoom" button
+- [x] Check drag-zoom, both ways of resetting it, tooltips and the legend
+- [x] Check the shaded dichroic band on Kast (d46 and d55) and LRIS (D560)
 
 ### Step 2: Remove Bootstrap's JavaScript
 
@@ -125,13 +120,14 @@ After steps 1 to 3, only `doublespec_plot.js` uses it.
 - [ ] Run `make install`
 - [ ] Delete old files from `views/javascript` on the server, because
   `make install` does not remove them. Look for `jquery-1.12.4.min.js`,
-  `jquery-1.8.2.min.js`, `jquery.form.js` and the files removed above
+  `jquery-1.8.2.min.js`, `jquery.form.js`, `highcharts.js` and the files
+  removed above
 - [ ] Check all five pages on the live server
 
 ## Expected effect on speed
 
-- **Download:** compressed JavaScript grows from about 115 KB to 148 KB, mostly
-  because Highcharts grows from 45 KB to 102 KB.
+- **Download:** compressed JavaScript was about 115 KB. Step 1 brings it to
+  about 93 KB, and finishing steps 2 to 4 should bring it to about 68 KB.
 - **Drawing:** the largest response measured was 651 points per series, so no
   noticeable change is expected.
 
@@ -139,6 +135,23 @@ After steps 1 to 3, only `doublespec_plot.js` uses it.
 
 Add new entries at the top: the date, what was done, what was checked, and
 anything that differed from the plan.
+
+### 2026-12-30
+
+- Step 1 done, using uPlot instead of Highcharts 13 (see the decision above).
+- Checked all seven cases. The tables, CSV files, buttons and Help box match
+  the Highcharts baseline, and there are no console errors. The two errors
+  after a bad magnitude are gone.
+- Intended differences in the plots: no point markers; the legend is below the
+  plot; the tooltip shows the nearest curve from anywhere in the plot and, on
+  the counts plot, names it; the y axis starts at 0 instead of below it; and
+  the y-axis title is no longer cut off.
+- `tests/baseline` now holds the uPlot version, for checking steps 2 to 4. The
+  Highcharts version is in commit 67fa9e1.
+- Existing problem found, not changed: after editing a field with the page
+  scrolled down, the first click on "Compute exposure" can be missed. Leaving
+  the field hides the plots, and the page jumps during the click. The original
+  code does the same.
 
 ### 2026-12-29
 
