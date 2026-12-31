@@ -11,8 +11,8 @@ keeping the same features and look, with no noticeable slowdown.
 |---|---|---|---|---|
 | 0 | Record a baseline | Done | 2026-12-29 | 67fa9e1 |
 | 1 | Replace Highcharts with uPlot 1.6.32 | Done | 2026-12-30 | ff8f16c |
-| 2 | Remove Bootstrap's JavaScript | Done, not committed | 2026-12-30 | |
-| 3 | DataTables 1.13.11 to 3.1.8 | Not started | | |
+| 2 | Remove Bootstrap's JavaScript | Done | 2026-12-30 | 0410c5e |
+| 3 | DataTables 1.13.11 to 3.1.8 | Done, not committed | 2026-12-30 | |
 | 4 | Remove jQuery | Not started | | |
 | 5 | Clean up and deploy | Not started | | |
 
@@ -59,12 +59,13 @@ There are no front-end tests, so later steps are compared with this record.
 - [x] One error case: a non-numeric magnitude
 - [x] Any errors already in the browser console
 
-Baseline location: `tests/baseline`, written by `tests/capture_pages.py`.
+The captures are written by `tests/capture_pages.py` and are not kept in git.
+Before starting a step, start the app with `python3 web_s2n.wsgi -d -l` and
+record the current state; repeat after the change and compare:
 
-To compare after a step, start the app with `python3 web_s2n.wsgi -d -l`, then:
-
+    ~/playwright_env/bin/python tests/capture_pages.py /tmp/before
     ~/playwright_env/bin/python tests/capture_pages.py /tmp/after
-    diff -r tests/baseline /tmp/after
+    diff -r /tmp/before /tmp/after
 
 The `summary.json` and `table.csv` files repeat exactly between runs, so look
 into any difference in them. Screenshots can differ by invisible amounts, so
@@ -94,11 +95,11 @@ moving to Bootstrap 5 would mean reworking the layout in all six templates.
 
 Version 3 does not need jQuery.
 
-- [ ] Replace `$(...).dataTable(...)` with `new DataTable(...)`
-- [ ] Use the current option names: `columns`, `title`, `data`, `paging`,
+- [x] Replace `$(...).dataTable(...)` with `new DataTable(...)`
+- [x] Use the current option names: `columns`, `title`, `data`, `paging`,
   `searching`, `info`, `ordering`, `lengthChange`, `autoWidth`
-- [ ] Check sorting, row counts and appearance of the counts table
-- [ ] Check the exposure tables: shown for APF, hidden for the others
+- [x] Check sorting, row counts and appearance of the counts table
+- [x] Check the exposure tables: shown for APF, hidden for the others
 
 ### Step 4: Remove jQuery
 
@@ -121,7 +122,7 @@ After steps 1 to 3, only `doublespec_plot.js` uses it.
 - [ ] Delete old files from `views/javascript` on the server, because
   `make install` does not remove them. Look for `jquery-1.12.4.min.js`,
   `jquery-1.8.2.min.js`, `jquery.form.js`, `highcharts.js`,
-  `bootstrap.min.js` and the files
+  `bootstrap.min.js`, `jquery.dataTables.min.js` and the files
   removed above
 - [ ] Check all five pages on the live server
 
@@ -139,6 +140,18 @@ anything that differed from the plan.
 
 ### 2026-12-30
 
+- Step 3 done. `jquery.dataTables.min.js` is replaced by `dataTables.min.js`
+  (3.1.8, checked against npm's checksum).
+- Checked all seven cases against the previous commit: same table contents, row
+  counts, CSV files and exposure tables, and no console errors.
+- Two version 3 defaults are overridden to keep the old behavior: the counts
+  table would fill the page width, and a third click on a heading would turn
+  sorting off.
+- Small differences that remain: the "Wavelength (Angstroms)" heading is on one
+  line, so that column is wider, and rows with equal values can sort in a
+  different order.
+- Compressed JavaScript is about 99 KB until step 4 removes jQuery, because
+  version 3 includes its own replacement for the parts of jQuery it used.
 - Step 2 done. The Help box is now a native `<dialog>`, and the tooltips are
   `title` attributes, so they use the browser's own style and short delay.
   `bootstrap.min.js` is deleted; the Bootstrap CSS stays.

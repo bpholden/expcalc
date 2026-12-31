@@ -201,7 +201,7 @@ function showResponse(resp)  {
 	    if ( t <= 0) {
 		resp.exp = null;
 	    } else {
-		// dataTable wants an array of rows, each row an array of cells.
+		// DataTable wants an array of rows, each row an array of cells.
 		// obscalc returns these two as plain numbers (the IDL wrapper
 		// returned a list), so wrap twice, not once.
 		resp.exp = [[resp.exp]];
@@ -236,54 +236,57 @@ function showResponse(resp)  {
 	// finally, we write up the table containing the counts
 	// first we build a table with a $.html() call
 	
-    	$("#ctstabdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="ctstab"></table>');
-	// now we pass that table to dataTable along with the column definitions and a javascript array 
+    	$("#ctstabdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" style="width: auto" id="ctstab"></table>');
+	// now we pass that table to DataTable along with the column definitions and a javascript array 
 	// this array is all of the counts (as opposed to the plotted arrays in the cts chart,
 	// which breaks the counts up by source, e.g., obj, sky, or detector noise)
 	//
 	// this single array gets dumped into the table.
 
-	$("#ctstab").dataTable({
-	    "aoColumns" : [
-		{ "sTitle": "Wavelength (Angstroms)" },
-		{ "sTitle": "Obj (Cts)" },
-		{ "sTitle": "Sky (Cts)" },
-		{ "sTitle": "RN (Cts)" },
-		{ "sTitle": "S/N" },
+	new DataTable("#ctstab", {
+	    "columns" : [
+		{ "title": "Wavelength (Angstroms)" },
+		{ "title": "Obj (Cts)" },
+		{ "title": "Sky (Cts)" },
+		{ "title": "RN (Cts)" },
+		{ "title": "S/N" },
 	    ],
-	    "aaData" : resp.cts,
-	    "bPaginate" : false,
-	    "bFilter" : false,
+	    "data" : resp.cts,
+	    "paging" : false,
+	    "searching" : false,
+	    "autoWidth" : false,
+	    // without this, a third click on a heading turns sorting off
+	    "columnDefs" : [{ "targets": "_all", "orderSequence": ["asc", "desc"] }],
 	});
 	    
         $("#ctstabdiv").hide(); // Once more, but with feeling
 	$("#expmeterdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="expmeter"></table>');
 	$("#i2ctsdiv").html('<table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered" id="i2cts"></table>');
 	decide(resp.exp);
-	$("#expmeter").dataTable({
-	    "aoColumns" : [
-		{ "sTitle": "Exposure Meter" },
+	new DataTable("#expmeter", {
+	    "columns" : [
+		{ "title": "Exposure Meter" },
 	    ],
-	    "aaData" : resp.exp,
-	    "bPaginate" : false,
-	    "bFilter" : false,
-	    "bInfo" : false,
-	    "bSort" : false,
-	    "bLengthChange" : false,
-	    "bAutoWidth" : false,
+	    "data" : resp.exp,
+	    "paging" : false,
+	    "searching" : false,
+	    "info" : false,
+	    "ordering" : false,
+	    "lengthChange" : false,
+	    "autoWidth" : false,
 	    
 	});
-	$("#i2cts").dataTable({
-	    "aoColumns" : [
-		{ "sTitle": "Median I2 Cnts per pix" },
+	new DataTable("#i2cts", {
+	    "columns" : [
+		{ "title": "Median I2 Cnts per pix" },
 	    ],
-	    "aaData" : resp.i2counts,
-	    "bPaginate" : false,
-	    "bFilter" : false,
-	    "bInfo" : false,
-	    "bSort" : false,
-	    "bLengthChange" : false,
-	    "bAutoWidth" : false,
+	    "data" : resp.i2counts,
+	    "paging" : false,
+	    "searching" : false,
+	    "info" : false,
+	    "ordering" : false,
+	    "lengthChange" : false,
+	    "autoWidth" : false,
 	    
 	});
 	showify(["#ctsbtn","#s2n","#ctstabbtn"])
