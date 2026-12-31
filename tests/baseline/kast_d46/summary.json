@@ -43,7 +43,8 @@
  "s2n_chart": {
   "text": [
    "Signal to Noise per Pixel",
-   "s2n"
+   "Blue side",
+   "Red side"
   ],
   "limits": [
    3150,
@@ -51,10 +52,8 @@
    0,
    17
   ],
-  "band": [
-   "#CCCCFF"
-  ],
-  "hover_text": "5090 Ang, 0.9 S/N",
+  "band": true,
+  "hover_text": "Red side: 5090 Ang, 0.9 S/N",
   "zoomed_limits": [
    4812.857142857143,
    6475.714285714286,
@@ -90,7 +89,8 @@
    "Electrons per Pixel",
    "Sky",
    "Read Noise",
-   "Obj"
+   "Obj (blue side)",
+   "Obj (red side)"
   ],
   "limits": [
    3150,
@@ -98,9 +98,7 @@
    0,
    13000
   ],
-  "band": [
-   "#CCCCFF"
-  ],
+  "band": true,
   "hover_text": "Sky: 5090 Ang, 34.9 Cts",
   "zoomed_limits": [
    4812.857142857143,

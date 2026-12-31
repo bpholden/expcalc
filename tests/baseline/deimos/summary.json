@@ -49,7 +49,7 @@
    0,
    6.400000000000002
   ],
-  "band": [],
+  "band": false,
   "hover_text": "6400 Ang, 3.9 S/N",
   "zoomed_limits": [
    6057.142857142857,
@@ -94,7 +94,7 @@
    0,
    69000
   ],
-  "band": [],
+  "band": false,
   "hover_text": "Sky: 6400 Ang, 330.3 Cts",
   "zoomed_limits": [
    6057.142857142857,

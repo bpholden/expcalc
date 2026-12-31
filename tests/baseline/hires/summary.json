@@ -47,7 +47,7 @@
    0,
    32
   ],
-  "band": [],
+  "band": false,
   "hover_text": "5600 Ang, 10.1 S/N",
   "zoomed_limits": [
    5228.571428571428,
@@ -92,7 +92,7 @@
    0,
    1600
   ],
-  "band": [],
+  "band": false,
   "hover_text": "Obj: 5600 Ang, 166.1 Cts",
   "zoomed_limits": [
    5228.571428571428,

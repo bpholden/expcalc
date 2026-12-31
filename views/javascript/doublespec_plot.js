@@ -12,12 +12,30 @@ function decide(exp) {
 // the plots now on the page, so they can be removed before drawing new ones
 var plots = [];
 
-// wavelength range and color of the shaded band over each dichroic crossover
+// wavelength range shaded for each dichroic, and the wavelength where obscalc
+// switches from the blue side of the spectrograph to the red side
 var dichroics = {
-    d46:  { from: 4500, to: 4700, color: '#CCCCFF' },
-    d55:  { from: 5400, to: 5500, color: '#FFCCCC' },
-    D560: { from: 5550, to: 5650, color: '#CCCCFF' }
+    d46:  { from: 4500, to: 4700, crossover: 4600 },
+    d55:  { from: 5400, to: 5500, crossover: 5500 },
+    D560: { from: 5550, to: 5650, crossover: 5600 }
 };
+
+// one curve, or separate blue and red sides if there is a dichroic.
+// names: what to call the whole curve, the blue side and the red side
+function sideCurves(resp, data, names) {
+    var red = 'rgba(223, 83, 83, .9)';
+    var band = dichroics[resp.dich];
+    if (!band) {
+	return [{ name: names[0], color: red, data: data }];
+    }
+    // uPlot leaves out null points
+    return [
+	{ name: names[1], color: 'rgba(50, 90, 210, .9)',
+	  data: data.map(function (v, i) { return resp.wave[i] < band.crossover ? v : null; }) },
+	{ name: names[2], color: red,
+	  data: data.map(function (v, i) { return resp.wave[i] < band.crossover ? null : v; }) }
+    ];
+}
 
 function drawDichroic(u, dich) {
     var band = dichroics[dich];
@@ -28,7 +46,7 @@ function drawDichroic(u, dich) {
     var left = Math.max(u.valToPos(band.from, "x", true), u.bbox.left);
     var right = Math.min(u.valToPos(band.to, "x", true), u.bbox.left + u.bbox.width);
     if (right > left) {
-	u.ctx.fillStyle = band.color;
+	u.ctx.fillStyle = '#DDDDDD';
 	u.ctx.fillRect(left, u.bbox.top, right - left, u.bbox.height);
     }
 }
@@ -40,8 +58,9 @@ function moveTooltip(u, tip, unit) {
     var distance = Infinity;
     if (idx != null && u.cursor.left >= 0) {
 	for (var i = 1; i < u.series.length; i++) {
-	    var d = Math.abs(u.valToPos(u.data[i][idx], "y") - u.cursor.top);
-	    if (u.series[i].show && d < distance) {
+	    var value = u.data[i][idx];
+	    var d = Math.abs(u.valToPos(value, "y") - u.cursor.top);
+	    if (u.series[i].show && value != null && d < distance) {
 		nearest = i;
 		distance = d;
 	    }
@@ -199,9 +218,7 @@ function showResponse(resp)  {
 	    unit: 'S/N',
 	    zoomY: false,
 	    dich: resp.dich,
-	    curves: [
-		{ name: 's2n', color: 'rgba(223, 83, 83, .9)', data: resp.js2n }
-	    ]
+	    curves: sideCurves(resp, resp.js2n, ['s2n', 'Blue side', 'Red side'])
 	});
 	// now we build the cts chart
 	drawPlot("cts", resp.wave, {
@@ -211,10 +228,9 @@ function showResponse(resp)  {
 	    zoomY: true,
 	    dich: resp.dich,
 	    curves: [
-		{ name: 'Sky', color: 'rgba(119, 152, 255, .9)', data: resp.jsky },
-		{ name: 'Read Noise', color: 'rgba(152, 152, 152, .9)', data: resp.jnoise },
-		{ name: 'Obj', color: 'rgba(223, 83, 83, .9)', data: resp.jobj }
-	    ]
+		{ name: 'Sky', color: '#000000', data: resp.jsky },
+		{ name: 'Read Noise', color: 'rgba(152, 152, 152, .9)', data: resp.jnoise }
+	    ].concat(sideCurves(resp, resp.jobj, ['Obj', 'Obj (blue side)', 'Obj (red side)']))
 	});
 
 	// finally, we write up the table containing the counts

@@ -10,7 +10,7 @@ keeping the same features and look, with no noticeable slowdown.
 | Step | Description | Status | Date | Commit |
 |---|---|---|---|---|
 | 0 | Record a baseline | Done | 2026-12-29 | 67fa9e1 |
-| 1 | Replace Highcharts with uPlot 1.6.32 | Done, not committed | 2026-12-30 | |
+| 1 | Replace Highcharts with uPlot 1.6.32 | Done | 2026-12-30 | ff8f16c |
 | 2 | Remove Bootstrap's JavaScript | Not started | | |
 | 3 | DataTables 1.13.11 to 3.1.8 | Not started | | |
 | 4 | Remove jQuery | Not started | | |
@@ -138,6 +138,12 @@ anything that differed from the plan.
 
 ### 2026-12-30
 
+- On request, the Kast and LRIS signal-to-noise plots now draw the blue side in
+  blue and the red side in red. The color changes where obscalc switches sides:
+  4600 A for d46, 5500 A for d55 and 5600 A for D560. The dichroic band is grey
+  on both plots. The counts plots use the same blue and red for the object,
+  with the sky in black (for all instruments) and the read noise in grey.
+  `tests/baseline` was updated to match.
 - Step 1 done, using uPlot instead of Highcharts 13 (see the decision above).
 - Checked all seven cases. The tables, CSV files, buttons and Help box match
   the Highcharts baseline, and there are no console errors. The two errors

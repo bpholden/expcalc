@@ -39,15 +39,13 @@ PLOT_TEXT_JS = """id => [...document.querySelectorAll(
 # axis limits shown, from the plots list in doublespec_plot.js
 LIMITS_JS = """id => { const s = plots.find(u => u.root.closest('#' + id)).scales;
     return [s.x.min, s.x.max, s.y.min, s.y.max]; }"""
-# colors of the dichroic band that are present on the canvas
+# whether the grey dichroic band is on the canvas
 BAND_JS = """id => { const c = document.querySelector('#' + id + ' canvas');
     const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    const n = {'204,204,255': 0, '255,204,204': 0};
-    for (let i = 0; i < px.length; i += 4) {
-        const k = px[i] + ',' + px[i+1] + ',' + px[i+2];
-        if (k in n) n[k]++; }
-    return [['#CCCCFF', n['204,204,255']], ['#FFCCCC', n['255,204,204']]].filter(
-        b => b[1] > 1000).map(b => b[0]); }"""
+    let n = 0;
+    for (let i = 0; i < px.length; i += 4)
+        if (px[i] === 221 && px[i+1] === 221 && px[i+2] === 221) n++;
+    return n > 1000; }"""
 
 
 def capture(page, name, path, changes, outdir):
