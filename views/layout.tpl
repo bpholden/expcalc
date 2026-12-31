@@ -5,7 +5,6 @@
     <title>{{title}}</title>
     <script type="text/javascript" src="javascript/jquery-3.7.1.min.js"></script>
     <script type="text/javascript" src="javascript/jquery.dataTables.min.js"></script>
-    <script type="text/javascript" src="javascript/bootstrap.min.js"></script>
     <script type="text/javascript" src="javascript/uPlot.iife.min.js"></script>
     <script type="text/javascript" src="javascript/doublespec_plot.js"></script>
 
@@ -18,6 +17,8 @@
 #gen_s2n { width: 1000px; }
 #gen_s2n label { width: 150px; }
 #gen_s2n th { background: #d9edf7 }
+#dialog { padding: 0; color: inherit; }
+#dialog::backdrop { background: #000; opacity: 0.8; }
 .plot_tooltip { display: none; position: absolute; padding: 4px 8px; background: #fff; border: 1px solid #999; border-radius: 3px; white-space: nowrap; pointer-events: none; z-index: 100; }
 .plot_reset { display: none; position: absolute; top: -26px; right: 20px; z-index: 101; }
 #gen_s2n label.error, #gen_s2n input.submit { margin-left: 5px; }

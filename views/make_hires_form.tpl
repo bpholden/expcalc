@@ -41,7 +41,7 @@
       </select>
     </td>
     <td><label>Binning:</label>
-      <select name="binning" class="singleselect" id="binning">
+      <select name="binning" class="singleselect" id="binning" title="Spatial pixels by spectral pixels">
 	<option value="2x1">2x1 pixels</option>
 	<option value="1x1">1x1 pixels</option>
 	<option value="2x2">2x2 pixels</option>
@@ -104,14 +104,13 @@ name="submitbutton" value="Return csv table for exposure"/>
 
 <div class="row">
   <div class="span1">
-<a class="btn btn-info" data-backdrop="true" data-keyboard="true"
-    data-toggle="modal" data-target="#dialog">Help</a>
+<button type="button" class="btn btn-info" id="helpbtn">Help</button>
     </div>
 </div>
 <p>
-<div class="modal hide" id="dialog">
+<dialog class="modal" id="dialog">
 <div class="modal-header">
-  <a href="#" class="close" data-dismiss="modal">&times;</a>
+  <button type="button" class="close">&times;</button>
   <h3>Help</h3>
 </div>
 <div class="modal-body">
@@ -132,4 +131,4 @@ name="submitbutton" value="Return csv table for exposure"/>
 
 </div>
 
-</div>
+</dialog>

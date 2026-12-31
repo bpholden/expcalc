@@ -19,14 +19,14 @@ class="form-stacked">
 <table border="1" class="table span12">
 <thead>
   <tr>
-  <th id="disp"><center>Grating/Grism</center>
+  <th id="disp" title="Dispersive elements"><center>Grating/Grism</center>
   </th>
   <th id="slit"><center>Slit</center>
   </th>
-  <th id="ccd"><center>CCD</center>
+  <th id="ccd" title="Details on the CCD read out"><center>CCD</center>
   </th>
-  <th id="exp"><center>Exposure</center> </th>
-  <th id="obj"><center>Object</center></th>
+  <th id="exp" title="Details of the exposure"><center>Exposure</center> </th>
+  <th id="obj" title="Object parameters"><center>Object</center></th>
 
 </tr></thead>
 <tbody>
@@ -41,7 +41,7 @@ class="form-stacked">
       <option value="1.5">1.5 arcsec</option>
       </select>
   </td>
-  <td id="binning"><label>Binning:</label> <select name="binning" class="singleselect" id="binning">
+  <td id="binning" title="Spatial pixels by spectral pixels"><label>Binning:</label> <select name="binning" class="singleselect" id="binning">
       <option value="1x1">1x1 pixels</option>
       <option value="2x1">2x1 pixels</option>
       <option value="2x2">2x2 pixels</option>
@@ -120,14 +120,13 @@ class="form-stacked">
 
 <div class="row">
   <div class="span1">
-<a class="btn btn-info" data-backdrop="true" data-keyboard="true"
-    data-toggle="modal" data-target="#dialog">Help</a>
+<button type="button" class="btn btn-info" id="helpbtn">Help</button>
     </div>
 </div>
 <p>
-<div class="modal hide" id="dialog">
+<dialog class="modal" id="dialog">
 <div class="modal-header">
-  <a href="#" class="close" data-dismiss="modal">&times;</a>
+  <button type="button" class="close">&times;</button>
   <h3>Help</h3>
 </div>
 <div class="modal-body">
@@ -149,5 +148,5 @@ class="form-stacked">
   
 </div>
 
-</div>
+</dialog>
 

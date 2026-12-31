@@ -11,7 +11,7 @@ keeping the same features and look, with no noticeable slowdown.
 |---|---|---|---|---|
 | 0 | Record a baseline | Done | 2026-12-29 | 67fa9e1 |
 | 1 | Replace Highcharts with uPlot 1.6.32 | Done | 2026-12-30 | ff8f16c |
-| 2 | Remove Bootstrap's JavaScript | Not started | | |
+| 2 | Remove Bootstrap's JavaScript | Done, not committed | 2026-12-30 | |
 | 3 | DataTables 1.13.11 to 3.1.8 | Not started | | |
 | 4 | Remove jQuery | Not started | | |
 | 5 | Clean up and deploy | Not started | | |
@@ -83,12 +83,12 @@ compare those by eye.
 It is used only for the Help box and five tooltips. Keep the Bootstrap 2 CSS:
 moving to Bootstrap 5 would mean reworking the layout in all six templates.
 
-- [ ] Replace the Help box with a native `<dialog>` in the five form templates
-- [ ] Replace the tooltips with `title` attributes
-- [ ] Delete `bootstrap.min.js`
-- [ ] Check that Help opens on all five pages, and closes with the x, Escape
+- [x] Replace the Help box with a native `<dialog>` in the five form templates
+- [x] Replace the tooltips with `title` attributes
+- [x] Delete `bootstrap.min.js`
+- [x] Check that Help opens on all five pages, and closes with the x, Escape
   and a click outside the box
-- [ ] Check the tooltips on LRIS, Kast and the binning menus
+- [x] Check the tooltips on LRIS, Kast and the binning menus
 
 ### Step 3: DataTables 1.13.11 to 3.1.8
 
@@ -120,7 +120,8 @@ After steps 1 to 3, only `doublespec_plot.js` uses it.
 - [ ] Run `make install`
 - [ ] Delete old files from `views/javascript` on the server, because
   `make install` does not remove them. Look for `jquery-1.12.4.min.js`,
-  `jquery-1.8.2.min.js`, `jquery.form.js`, `highcharts.js` and the files
+  `jquery-1.8.2.min.js`, `jquery.form.js`, `highcharts.js`,
+  `bootstrap.min.js` and the files
   removed above
 - [ ] Check all five pages on the live server
 
@@ -138,6 +139,14 @@ anything that differed from the plan.
 
 ### 2026-12-30
 
+- Step 2 done. The Help box is now a native `<dialog>`, and the tooltips are
+  `title` attributes, so they use the browser's own style and short delay.
+  `bootstrap.min.js` is deleted; the Bootstrap CSS stays.
+- Checked all seven cases. The only change in the text output is that Escape
+  now closes the Help box. `tests/baseline` was updated to match.
+- Existing problem, not changed: in a browser window shorter than about 500
+  pixels, the top of the Help box is cut off. Escape and clicking outside still
+  close it.
 - On request, the Kast and LRIS signal-to-noise plots now draw the blue side in
   blue and the red side in red. The color changes where obscalc switches sides:
   4600 A for d46, 5500 A for d55 and 5600 A for D560. The dichroic band is grey

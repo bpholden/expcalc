@@ -349,26 +349,19 @@ $(document).ready(function(){
 	hidify(["#ctstabdiv","#cts","#s2n","#expmeterdiv"]);
     });
     
-    $("#disp").tooltip({
-	placement : "top",
-	title : "Dispersive elements"
+    var help = document.getElementById("dialog");
+    document.getElementById("helpbtn").addEventListener("click", function () {
+	help.showModal();
     });
-    $("#obj").tooltip({
-	placement : "top",
-	title : "Object parameters"
+    help.querySelector(".close").addEventListener("click", function () {
+	help.close();
     });
-    $("#exp").tooltip({
-	placement : "top",
-	title : "Details of the exposure"
-    });
-    $("#ccd").tooltip({
-	placement : "top",
-	title : "Details on the CCD read out"
-    });
-    $("#binning").tooltip({
-	placement : "top",
-	title : "Spatial pixels by spectral pixels"
+    // The shaded backdrop counts as part of the dialog element. Use mousedown,
+    // as selecting text and letting go outside the box also sends it a click.
+    help.addEventListener("mousedown", function (ev) {
+	if (ev.target === help) {
+	    help.close();
+	}
     });
 
 });
-
